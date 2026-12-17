@@ -87,3 +87,10 @@ export function nextDate(r,now=today()){
  const start=r.last?shift(r.last,7):r.due
  return [start,now,r.due].sort().pop()
 }
+
+export function endOfMonth(iso){
+ if(!validDate(iso))throw Error('Invalid invoice date')
+ const d=new Date(iso)
+ d.setUTCMonth(d.getUTCMonth()+1,0)
+ return d.toISOString().slice(0,10)
+}

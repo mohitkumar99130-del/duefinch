@@ -22,7 +22,7 @@ createServer(async(req,res)=>{
   return calendar(req,res)
  }
  const file=url.pathname==='/'?'index.html':url.pathname.slice(1)+(extname(url.pathname)?'':'.html')
- const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.woff':'font/woff','.svg':'image/svg+xml','.txt':'text/plain','.xml':'application/xml'}
+ const mime={'.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.csv':'text/csv','.html':'text/html','.css':'text/css','.js':'text/javascript','.woff':'font/woff','.svg':'image/svg+xml','.txt':'text/plain','.xml':'application/xml'}
  try{
   if(!/^[\w.-]+$/.test(file))throw Error()
   const content=readFileSync('dist/'+file)
