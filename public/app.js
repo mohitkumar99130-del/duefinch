@@ -65,7 +65,7 @@ function draw(){
  const title={overview:'Overview','follow-ups':'Follow-ups',reports:'Reports'}[view]
  $('#board').innerHTML=`<div class="title"><div><h1>${title}</h1>${state.sample?btn('fresh','Sample data <span>·</span> Start fresh '+I('arrow'),'','plain sample'):'<span class="muted">'+I('lock')+' Saved in this browser</span>'}</div>
  <div class="actions">${cs.length>1?'<select id="currency" aria-label="Show currency">'+choices(cs,state.currency)+'</select>':''}${btn('import','Import CSV','up')}${btn('add','Add invoice','plus','primary')}</div></div>
- ${view==='overview'?overview(rs):view==='reports'?reports(rs):'<p class="hint">Open invoices sorted by next check-in. After you log a reminder, the next check is seven days later or on the due date, whichever is later.</p>'}`
+ ${view==='overview'?overview(rs):view==='reports'?reports(rs):'<p class="hint">Open invoices sorted by next check-in. After you log a reminder, the next check is seven days later or on the due date, whichever is later.</p>'+btn('batch','Batch calendar · Pro','calendar')}`
  $('#list').className='panel'
  $('#list').innerHTML=`<div class="line tools"><h2>${view==='overview'?'Invoices':view==='reports'?'Invoice details':'Reminder queue'} <span class="count">${rs.filter(r=>view!=='follow-ups'||status(r)!=='Paid').length}</span></h2>
  <div class="actions"><label class="search">${I('search')}<input id="query" type="search" placeholder="Search invoices..." aria-label="Search invoices" maxlength="80"></label>
@@ -91,6 +91,7 @@ function table(){
  <td><div class="actions">${paid?btn('edit','View','file','rowbtn'):btn('remind','Remind','mail','rowbtn')}${small('menu','more','Invoice options')}</div></td></tr>`
  }).join('')}</tbody></table><div class="bottom">Showing ${page*10+1}–${Math.min((page+1)*10,rs.length)} of ${rs.length}<div class="actions">${small('prev','left','Previous page',page?'':'disabled')}${small('next','right','Next page',(page+1)*10<rs.length?'':'disabled')}</div></div>`:`<div class="empty"><h2>${q||filter!=='All'?'No matching invoices':follow?'No upcoming follow-ups':'No invoices yet'}</h2>${q||filter!=='All'?btn('reset','Clear filters'):btn('add','Add invoice','plus','primary')}</div>`
 }
+modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren()})
 function popup(title,html,submit,handler){
  modal.innerHTML=`<form><div class="line"><h2 id="heading">${esc(title)}</h2>${small('close','close','Close')}</div>${html}<div id="error" role="alert"></div>${submit?`<div class="actions end">${btn('close','Cancel')}<button class="primary">${submit}</button></div>`:''}</form>`
  modal.querySelector('form').onsubmit=e=>{e.preventDefault();if(handler)try{handler(Object.fromEntries(new FormData(e.target)))}catch(err){error(err.message)}}
@@ -129,6 +130,7 @@ function reminder(r){
  function change(){const txt=letter(r,f.tone.value,state.sender);f.subject.value=txt.subject;f.body.value=txt.body}
  f.tone.onchange=change;change()
 }
+ const fold=s=>{let line='',out='';for(const char of s){if(new TextEncoder().encode(line+char).length>73){out+=line+'\r\n ';line=''}line+=char}return out+line}
 function plan(r){
  popup('Plan follow-ups',`<p>Three calendar checks for ${esc(r.id)} · ${esc(r.client)}</p>
  ${field('First check','start',nextDate(r),'required type="date" min="'+today()+'" max="2199-12-31"')}
@@ -142,7 +144,7 @@ function plan(r){
  if(!res.ok||!res.headers.get('content-type')?.includes('text/calendar'))throw Error()
  const body=await res.text()
  const text=(r.client+' · '+r.id).replace(/[\r\n]/g,' ').replace(/[\\;,]/g,c=>'\\'+c)
- const fold=s=>{let line='',out='';for(const char of s){if(new TextEncoder().encode(line+char).length>73){out+=line+'\r\n ';line=''}line+=char}return out+line}
+
  download('duefinch.ics',body.replace(/^SUMMARY:.+$/gm,m=>fold(m+' · '+text)),'text/calendar')
  if(submit.isConnected)modal.close()
  notify('Calendar downloaded')
@@ -174,6 +176,7 @@ document.addEventListener('click',async e=>{
  const tr=b.closest('tr');if(tr)current=state.rows[Number(tr.dataset.index)]
  const r=current
  switch(b.dataset.do){
+ case 'batch':batchExport();break
  case 'settings':settings();break
  case 'fresh':popup(state.sample?'Start fresh?':'Clear all invoices?',state.sample?'<p>Remove the sample invoices and start with an empty tracker.</p>':'<p>This removes every currency and invoice in this browser. Export a backup first. This cannot be undone.</p>'+btn('export','Export CSV','down'),state.sample?'Start fresh':'Clear all invoices',()=>save({sample:false,rows:[]},'Workspace cleared'));break
  case 'add':editor();break
@@ -207,3 +210,25 @@ window.addEventListener('hashchange',()=>{reset();modal.close();draw();window.sc
 let day=today()
 setInterval(()=>{if(today()!==day&&!modal.open){day=today();reset();draw()}},30000)
 draw()
+function batchExport(){
+ const list=rows().filter(r=>r.amount>r.paid).sort((a,b)=>a.due.localeCompare(b.due))
+ if(!list.length)return notify('No open invoices for this currency.')
+ const groups=Array.from({length:Math.ceil(list.length/100)},(_,i)=>i*100+1+'–'+Math.min(list.length,i*100+100))
+ popup('Batch calendar · Pro','<p>Three weekly checks per open invoice in '+state.currency+', earliest due first. Only dates and your license key go to the server. The key is checked with Lemon Squeezy for each download.</p>'+select('Invoices','group',groups,groups[0])+field('Pro license key','license','','type="password" required maxlength="128" autocomplete="off"')+'<a class="btn" href="/pricing">Plans and billing</a>','Download calendar',async data=>{
+  const submit=modal.querySelector('.primary');submit.disabled=true
+  const start=groups.indexOf(data.group)*100,items=list.slice(start,start+100)
+  try{
+   const response=await fetch('/api/pro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({license:data.license.trim(),starts:items.map(r=>nextDate(r))})})
+   const result=await response.json()
+   if(!submit.isConnected||!modal.open)return
+   if(!response.ok)return error(result.error||'Unable to export.')
+   const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
+   const events=result.plans.flatMap((days,i)=>days.flatMap((d,n)=>[
+    'BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@duefinch','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+d.replaceAll('-',''),
+    fold('SUMMARY:Check '+(n+1)+' · '+(items[i].client+' · '+items[i].id).replace(/[\r\n]/g,' ').replace(/[\\;,]/g,c=>'\\'+c)),
+    'CLASS:PRIVATE','TRANSP:TRANSPARENT','END:VEVENT']))
+   download('duefinch-batch.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Duefinch//Batch//EN',...events,'END:VCALENDAR',''].join('\r\n'),'text/calendar')
+   modal.close();notify('Calendar downloaded')
+  }catch{error('Calendar unavailable. Try again later.')}finally{submit.disabled=false}
+ })
+}

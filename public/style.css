@@ -157,3 +157,21 @@ form input,textarea,form select{font-size:14px;width:100%;resize:vertical}
  .aging button{padding:6px}.aging .icon{display:none}footer.wrap{gap:12px}footer span{width:100%}dialog{padding:18px}form input,textarea,form select{font-size:16px}
 }
 @media print{header,.title .actions,.title button,.tools .actions,#tabs,.bottom,.help,footer.wrap,td:last-child,th:last-child,button:not(.client),#list{display:none}body{background:white}.panel{border:none}}
+.resources{margin-block:42px}
+.resources h2{margin:30px 0 10px;font-size:21px}
+.resources details{border-bottom:1px solid var(--edge);padding:16px 0}
+.resources summary{font-weight:600;font-size:15px}
+.resources details p{max-width:770px;font-size:15px;line-height:1.7;color:#485e55;margin:10px 0 0}
+.resources a:not(.btn),.toolgrid a,footer a:hover{color:var(--green)}
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}
+.toolgrid a,#calc{padding:20px;background:white;border:1px solid var(--edge);border-radius:12px}
+.toolgrid a:hover{border-color:#14835b}
+#calc output{background:#e3f6eb;border-radius:9px;padding:14px;font-weight:bold;font-size:18px}
+footer.wrap{gap:16px}footer a{white-space:nowrap}
+@media print{.resources,footer.wrap{display:none}}
+#draft{margin:22px 0}
+#draft textarea{line-height:1.6}
+#draft output{color:#17674b}
+.resources>p{max-width:740px;margin-top:12px;line-height:1.7}
+#board>.hint{margin-bottom:14px}
+@media(max-width:520px){#draft .pair{grid-template-columns:1fr}}
