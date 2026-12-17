@@ -1,0 +1,28 @@
+const paths={
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ bell:'M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7M10 20q2 3 4 0',
+ chart:'M4 20v-8m7 8V4m7 16V9',
+ plus:'M12 4v16M4 12h16',
+ up:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',
+ down:'M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5',
+ mail:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M3 7l9 6 9-6',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+ more:'M5 12h.1m6.9 0h.1m6.9 0h.1',
+ close:'M6 6l12 12M6 18 18 6',
+ check:'M4 12l5 5L20 6',
+ arrow:'M5 12h14m-6-6 6 6-6 6',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.2',
+ caret:'m6 9 6 6 6-6',
+ clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+ warning:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 7v6m0 4v.1',
+ calendar:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m-13 4h1m5 0h1m-7 3h1',
+ sort:'M8 20V4L4 8m12-4v16l4-4',
+ copy:'M9 9h12v12H9zM5 15H3V3h12v2',
+ file:'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h6',
+ edit:'M3 21l1-5L17 3l4 4L8 20zM14 6l4 4',
+ trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7',
+ left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',
+ settings:'M3 8h4m4 0h10M3 16h10m4 0h4M11 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0'
+}
+export const icon=k=>'<svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='more'?3.5:1.8)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
